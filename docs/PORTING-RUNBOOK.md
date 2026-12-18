@@ -389,3 +389,40 @@ clone the whole deploy/ES procedure with `redthree/` paths.
 - Discs: archive.org `CentralArquivista-NintendoGameCube-US`; redump-synced backup `GameCube-Redump-2024-Individual-Games-Part2`
 - Redump disc pages: GSWE64 / GSWP64 (disc/2582 EU) / GLRE64
 - ROCKNIX: github.com/ROCKNIX (buildroot-based; runemu.sh, input_sense, start_es.sh on-device)
+
+---
+
+## 13. Privacy containment — the account as a vault (2026-12-18, executed)
+
+Why: a repo with traction gets profile clicks; the profile is the shelf (website repos, personal
+notes) and the git history carries the real-name email forever. Containment, in the order done:
+
+1. **Pre-flip audit, per repo:** GitHub Pages? (`GET /repos/{o}/{r}/pages` → 404 = none, so
+   private kills no site), forks/stars (0/0 → no public copies), watchers (1 on `alerts`, self).
+2. **Flip via API, not the danger-zone UI:** `PATCH /repos/{o}/{r}` `{"private":true}` — needs a
+   classic PAT with `repo` scope. The token sitting in `~/.git-credentials` worked even while
+   `gh auth` was dead. Seven repos, 7× HTTP 200 `private=true`.
+3. **Logged-out verification:** `GET /users/{login}` → `public_repos: 0`; anonymous repo GETs →
+   404; `GET /users/{login}/events/public` → 0 events.
+4. **Git identity before the first public commit:** global
+   `user.email = <login>@users.noreply.github.com` (GitHub maps it for contribution graphs; the raw
+   email never enters history). Check `git config --global` *and* per-repo overrides.
+5. **Search sweep:** `site:github.com/<login>` and `"<login>"` → zero indexed hits (only
+   unrelated `didge*`/`*316` names).
+6. **Residuals (honest list):** Wayback snapshots of the old public pages (private can't retract
+   them — IA's CDX *and* availability API were both down during lockdown; recheck when it's back:
+   `archive.org/wayback/available?url=github.com/<login>`), search-engine caches, forks by
+   others (none), and the live sites themselves — private closes the **shelf**, not the **store**.
+7. **Cloudflare side, read-only first:** drove the logged-in dashboard through Brave over CDP
+   (port 9222, `playwright-cli attach`), enumerated Pages projects + their git sources from the
+   DOM. Findings: 4 projects; `tasteofthailand`'s repo was *already private* and had deployed
+   3 days earlier → live proof push-to-deploy survives the flip on this account; git-connected
+   set = teslag/tyneham/ajarnmatt; `provex_demo`/tools/notes have no CF project. Repair scenario
+   if a push misbehaves: re-grant the Cloudflare GitHub App on that one repo.
+8. **Deploy strategy:** keep git integration for multi-machine publishing (every machine needs
+   only git credentials); wrangler + API token is for CI/single deploy boxes only — a CF token on
+   every laptop is a leak vector, and the token-on-every-machine model is exactly what containment
+   is fighting.
+
+Result: `didge316` = vault with one window; the window is `redtwo-rocknix` (public, noreply
+identity from commit one).
