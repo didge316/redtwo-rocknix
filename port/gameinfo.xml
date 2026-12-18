@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gameList>
+	<game>
+		<path>./RedTwo.sh</path>
+		<name>Star Wars Rogue Squadron II: Rogue Leader</name>
+		<desc>Star Wars Rogue Squadron II - Rogue Leader, the GameCube classic statically recompiled for aarch64 Linux with Red Two v1.5.4. Pick up an X-wing and fly the Rogue Squadron campaign: Rogue Leader's assault on the Super Star Destroyer, Hoth, Geonosis, and the Battle of Yavin. Native Vulkan rendering via Dawn, widescreen, and 60 fps. User-supplied disc image required (GSWE64 rev 0).</desc>
+		<releasedate>20011110T000000</releasedate>
+		<developer>Factor 5</developer>
+		<publisher>LucasArts</publisher>
+		<genre>Action / Flight-Racing</genre>
+		<image>./redtwo/cover.png</image>
+	</game>
+</gameList>

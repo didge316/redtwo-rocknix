@@ -1,0 +1,27 @@
+{
+    "version": 2,
+    "name": "RedTwo.sh",
+    "items": [
+        "RedTwo.sh",
+        "redtwo"
+    ],
+    "items_opt": null,
+    "attr": {
+        "title": "Star Wars Rogue Squadron II: Rogue Leader",
+        "desc": "Star Wars Rogue Squadron II - Rogue Leader, the GameCube classic statically recompiled for aarch64 Linux with Red Two v1.5.4. Native Vulkan rendering, widescreen, 60 fps.",
+        "inst": "Ready to run. Requires the GSWE64 (rev 0) disc image, already bundled as rogue_leader.rvz.",
+        "genres": [
+            "action"
+        ],
+        "porter": [
+            "didge316"
+        ],
+        "image": {},
+        "rtr": true,
+        "runtime": null,
+        "reqs": [],
+        "arch": [
+            "aarch64"
+        ]
+    }
+}

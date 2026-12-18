@@ -1,0 +1,99 @@
+# Native linux-aarch64 build of Red Two (Rogue Leader) — GitHub-hosted arm64 runner.
+# Put at .github/workflows/build-arm64.yml in the fork.
+#
+# Disc: fetched from archive.org by default; if that fetch fails the workflow falls back to
+# a release asset named GSWE64.rvz on a release tagged "discs" in this repo (optional backup).
+# The ~1.3 GB RVZ cannot be committed (100 MB file limit).
+#
+# To trigger by hand: Actions -> build-arm64 -> Run workflow (disc_url can be overridden).
+#
+# Runner is ubuntu-24.04-arm (clang 18 + lld from Ubuntu, cmake 3.28, ninja).
+# 2 vCPU on private repos / 4 vCPU on public; build parallelism is capped at 2 on purpose.
+
+name: build-arm64
+
+on:
+  workflow_dispatch:
+    inputs:
+      disc_url:
+        description: "Direct URL for the USA Rogue Leader RVZ (empty = archive.org default)"
+        required: false
+        default: ""
+  push:
+    branches: [main]
+    paths:
+      - "CMakeLists.txt"
+      - "src/**"
+      - "cmake/**"
+      - "patches/**"
+      - "tools/build_linux.sh"
+      - ".github/workflows/build-arm64.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: "2"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            clang lld cmake ninja-build pkg-config git \
+            libwayland-dev wayland-protocols libxkbcommon-dev \
+            libasound2-dev libpulse-dev libpipewire-0.3-dev \
+            libudev-dev libdbus-1-dev libusb-1.0-0-dev libzstd-dev \
+            libdrm-dev libgbm-dev libxss-dev libxtst-dev \
+            libx11-dev libxext-dev libxrandr-dev libxi-dev libxcursor-dev \
+            libxfixes-dev libxinerama-dev libxxf86vm-dev
+          clang --version
+          cmake --version
+          ninja --version
+
+      - name: Fetch USA disc (GSWE64.rvz)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISC_URL: ${{ inputs.disc_url }}
+        run: |
+          mkdir -p orig
+          default_url='https://archive.org/download/CentralArquivista-NintendoGameCube-US/Star%20Wars%20-%20Rogue%20Squadron%202%20-%20Rogue%20Leader%20(US).rvz'
+          url="${DISC_URL:-$default_url}"
+          echo "fetching: $url"
+          if ! curl -fL --retry 5 --retry-delay 10 --retry-all-errors -o orig/GSWE64.rvz "$url"; then
+            echo "URL fetch failed; falling back to release asset GSWE64.rvz on tag 'discs'"
+            rm -f orig/GSWE64.rvz
+            gh release download discs --pattern 'GSWE64.rvz' --dir orig --clobber
+          fi
+          size=$(stat -c %s orig/GSWE64.rvz)
+          magic=$(head -c 4 orig/GSWE64.rvz | od -An -tx1 | tr -d ' \n')
+          echo "GSWE64.rvz: $size bytes, magic $magic"
+          [ "$magic" = "52565a01" ] || { echo "not an RVZ file (bad magic)"; exit 1; }
+          if [ -z "${DISC_URL}" ] || [ "$url" = "$default_url" ]; then
+            [ "$size" = "1317353044" ] || { echo "size $size, expected 1317353044"; exit 1; }
+          else
+            echo "custom URL: size not checked against the known archive.org value"
+          fi
+
+      - name: Build red_two (native aarch64)
+        run: |
+          df -h / | tail -1
+          tools/build_linux.sh --disc orig/GSWE64.rvz --config Release --target red_two \
+            -DR2_GEN_JOBS=2 -DR2_RELEASE=OFF -DCMAKE_MAKE_PROGRAM=/usr/bin/ninja
+          file build/linux/red_two
+          ls -lh build/linux/red_two
+          readelf -d build/linux/red_two | grep NEEDED || true
+
+      - name: Upload binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: red_two-linux-aarch64
+          path: build/linux/red_two
+          if-no-files-found: error
