@@ -11,6 +11,13 @@ set -e
 DIR="$(cd "$(dirname "$0")" && pwd)"
 if [ -x "$DIR/redtwo/red_two" ]; then PORTDIR="$DIR/redtwo"; else PORTDIR="$DIR"; fi
 
+# Double-instance guard: two red_two on one GPU is a lag machine (seen 2026-12-18 — an
+# orphaned capture launch plus an ES launch took the game from 60 to 36 fps).
+if pgrep -f "redtwo/red_two --disc" >/dev/null 2>&1; then
+  echo "RedTwo.sh: red_two already running; not starting a second instance." >&2
+  exit 1
+fi
+
 export XDG_DATA_HOME="$PORTDIR/data"
 mkdir -p "$XDG_DATA_HOME"
 

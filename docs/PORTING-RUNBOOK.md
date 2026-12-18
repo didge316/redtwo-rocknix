@@ -323,6 +323,13 @@ Then:
 | 16 | ES won't rescan after adding a port | ES is the weston startup app; re-reads on system entry | re-enter the system; don't kill ES |
 | 17 | `ln -sfn` nests the link inside the dir | target dir already exists | `rm -rf` the real dir, then `ln -s` |
 | 18 | First boot stutters hard | uncompiled Turnip shaders | bundle `initial_pipeline_cache.db` |
+| 19 | Smooth port suddenly lags (60 → 36-39 fps, audio skips) | a **second instance** is running (orphaned capture launch + ES launch); the game renames its comm to `Main thread` after mission start, so `pkill -x red_two` misses it | `pgrep -f "redtwo/red_two --disc"`, kill by PID; launcher guard refuses a second instance |
+| 20 | 4:3 pillarbox on a 16:9 handheld | default `Aspect::R4_3` (settings.h:75); the `wide` log lines are the terrain-span patch, **not** the presentation aspect | seed `aspect=1` in `<userdir>/settings.ini` (key=value, written on exit), or in-game Options → Aspect ratio; upstream's Steam-Deck first-start profile is the precedent for a handheld profile |
+
+> **Correction (2026-12-18, midday):** the "widescreen active" note in the device verification
+> was the terrain-span array patch (geometry). The *presentation* was still the default 4:3
+> pillarbox inside the 1920×1080 window — visible in grim captures as black side bars. Fix:
+> `aspect=1` in settings.ini (gotcha 20); hudEdges/tileMenus were already default-true.
 
 ---
 

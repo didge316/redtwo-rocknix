@@ -35,6 +35,15 @@ EOF
   fi
 "
 
+echo "== settings seed (16:9 on handheld panels; only if absent)"
+ssh "$HOST" "
+  if [ ! -f '$DST/data/Red Two/settings.ini' ]; then
+    mkdir -p '$DST/data/Red Two'
+    printf '# Red Two port seed — 16:9 fills the panel instead of the native 4:3 pillarbox\naspect=1\n' > '$DST/data/Red Two/settings.ini'
+    echo 'settings.ini seeded'
+  fi
+"
+
 echo "== verify"
 ssh "$HOST" "ls -la $DST; ls -la /storage/roms/ports/RedTwo.sh; grep -c '<game>' /storage/roms/ports/gamelist.xml; df -h /storage | tail -1"
 echo PUSH_DONE
